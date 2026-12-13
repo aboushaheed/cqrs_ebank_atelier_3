@@ -25,6 +25,9 @@ import java.math.BigDecimal;
 @Slf4j
 public class AccountAggregate {
 
+    private static final int MAX_DECIMALS = 2;
+    private static final int MAX_INTEGER_DIGITS = 12;
+
     @AggregateIdentifier
     private String accountId;
     private BigDecimal balance;
@@ -34,7 +37,7 @@ public class AccountAggregate {
     @CommandHandler
     public AccountAggregate(AddAccountCommand command) {
         log.info("AddAccountCommand received for {}", command.getAccountId());
-        requirePositive(command.getInitialBalance(), "Initial balance");
+        requireValidAmount(command.getInitialBalance(), "Initial balance");
         if (command.getCurrency() == null || command.getCurrency().isBlank()) {
             throw new IllegalArgumentException("Currency is required");
         }
@@ -51,7 +54,7 @@ public class AccountAggregate {
     @CommandHandler
     public void handle(CreditAccountCommand command) {
         log.info("CreditAccountCommand received for {}", command.getAccountId());
-        requirePositive(command.getAmount(), "Amount");
+        requireValidAmount(command.getAmount(), "Amount");
         requireActivated();
         requireSameCurrency(command.getCurrency());
         AggregateLifecycle.apply(new AccountCreditedEvent(
@@ -63,7 +66,7 @@ public class AccountAggregate {
     @CommandHandler
     public void handle(DebitAccountCommand command) {
         log.info("DebitAccountCommand received for {}", command.getAccountId());
-        requirePositive(command.getAmount(), "Amount");
+        requireValidAmount(command.getAmount(), "Amount");
         requireActivated();
         requireSameCurrency(command.getCurrency());
         if (balance.compareTo(command.getAmount()) < 0) {
@@ -118,9 +121,13 @@ public class AccountAggregate {
         status = event.newStatus();
     }
 
-    private void requirePositive(BigDecimal value, String label) {
+    private void requireValidAmount(BigDecimal value, String label) {
         if (value == null || value.signum() <= 0) {
             throw new IllegalArgumentException(label + " must be positive");
+        }
+        long integerDigits = (long) value.precision() - value.scale();
+        if (value.scale() > MAX_DECIMALS || integerDigits > MAX_INTEGER_DIGITS) {
+            throw new IllegalArgumentException(label + " has too many digits");
         }
     }
 

@@ -14,6 +14,8 @@ import org.axonframework.test.aggregate.AggregateTestFixture;
 import org.axonframework.test.aggregate.FixtureConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 
@@ -61,6 +63,15 @@ class AccountAggregateTest {
         fixture.given(CREATED, ACTIVATED, SUSPENDED)
                 .when(new CreditAccountCommand(ID, new BigDecimal("500"), "MAD"))
                 .expectException(IllegalStateException.class)
+                .expectNoEvents();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"-1", "0", "0.001", "1E+1000000000", "1E-1000000000", "1000000000000"})
+    void rejectsInvalidAmount(String amount) {
+        fixture.given(CREATED, ACTIVATED)
+                .when(new CreditAccountCommand(ID, new BigDecimal(amount), "MAD"))
+                .expectException(IllegalArgumentException.class)
                 .expectNoEvents();
     }
 
