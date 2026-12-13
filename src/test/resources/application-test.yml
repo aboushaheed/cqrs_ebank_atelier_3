@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:ebank
+    username: sa
+    password: ""
+
+axon:
+  axonserver:
+    enabled: false
