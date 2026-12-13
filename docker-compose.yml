@@ -33,17 +33,22 @@ services:
   axonserver:
     image: axoniq/axonserver:2025.1.0
     container_name: ebank-axonserver
+    hostname: axonserver
     environment:
       AXONIQ_AXONSERVER_STANDALONE: "true"
+      AXONIQ_AXONSERVER_NAME: axonserver
+      AXONIQ_AXONSERVER_HOSTNAME: localhost
     ports:
       - "127.0.0.1:8024:8024"
       - "127.0.0.1:8124:8124"
     volumes:
       - axonserver-data:/axonserver/data
       - axonserver-events:/axonserver/events
+      - axonserver-log:/axonserver/log
 
 volumes:
   axonserver-data:
   axonserver-events:
+  axonserver-log:
   postgres-data:
   pgadmin-data:
