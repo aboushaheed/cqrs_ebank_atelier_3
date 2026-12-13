@@ -1,3 +1,7 @@
+# E-Bank : Event Sourcing et CQRS en microservices
+
+Gestion de comptes bancaires avec Java 21, Spring Boot, Spring Cloud, Axon Framework et Axon Server.
+
 ## Microservices
 
 | Service | Port | Rôle |
@@ -15,9 +19,34 @@
 docker compose up -d --build
 ```
 
-La gateway répond sur http://localhost:9999 environ 30 secondes après le démarrage.
+Seul Docker est nécessaire. La gateway répond environ 30 secondes après le démarrage des conteneurs.
+
+| Interface | Adresse |
+|---|---|
+| Gateway | http://localhost:9999/query/accounts/all |
+| Swagger (commandes) | http://localhost:8077/swagger-ui/index.html |
+| Swagger (lecture) | http://localhost:8078/swagger-ui/index.html |
+| Eureka | http://localhost:8761 |
+| Axon Server | http://localhost:8024 |
+| pgAdmin | http://localhost:5050 (`admin@example.com` / `1234`) |
+
+Dans pgAdmin, ajouter un serveur avec l'hôte `postgres`, la base `ebank`, l'utilisateur `admin` et le mot de passe `1234`.
+
+## Commandes pour arrêter le projet
+
+```bash
+docker compose down
+```
+
+Les données sont conservées. Pour les effacer aussi :
+
+```bash
+docker compose down -v
+```
 
 ## Commandes pour lancer les services sans Docker
+
+Prérequis : Java 21. PostgreSQL, pgAdmin et Axon Server restent dans Docker.
 
 ```bash
 docker compose up -d postgres pgadmin axonserver
@@ -33,6 +62,27 @@ Puis, dans cet ordre, chaque service dans son terminal :
 ./mvnw -pl ebank-query-service spring-boot:run
 ./mvnw -pl gateway-service spring-boot:run
 ```
+
+## Commande pour lancer les tests
+
+```bash
+./mvnw test
+```
+
+## API
+
+Les chemins sont accessibles par la gateway, sur http://localhost:9999.
+
+| Méthode | Chemin | Description |
+|---|---|---|
+| POST | `/commands/accounts/add` | Créer et activer un compte |
+| POST | `/commands/accounts/credit` | Créditer un compte |
+| POST | `/commands/accounts/debit` | Débiter un compte |
+| PUT | `/commands/accounts/updateStatus` | Modifier le statut |
+| GET | `/commands/accounts/eventStore/{accountId}` | Événements du compte |
+| GET | `/query/accounts/all` | Liste des comptes |
+| GET | `/query/accounts/accountStatement/{accountId}` | Relevé du compte |
+| GET | `/query/accounts/watch/{accountId}` | Opérations en temps réel (SSE) |
 
 ## Eureka
 <img src="captures/eureka.png">
@@ -69,3 +119,11 @@ Puis, dans cet ordre, chaque service dans son terminal :
 
 ## Accès par la gateway
 <img src="captures/gateway.png">
+
+## Limites
+
+Projet de démonstration : l'API n'a pas d'authentification, les mots de passe sont des valeurs de développement et les services ne sont accessibles que depuis la machine locale.
+
+## Référence
+
+D'après la démonstration de Mohamed Youssfi : [demo-es-cqrs-enset](https://github.com/mohamedYoussfi/demo-es-cqrs-enset).
