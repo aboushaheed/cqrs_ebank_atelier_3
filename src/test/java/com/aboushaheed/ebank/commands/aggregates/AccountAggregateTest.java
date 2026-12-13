@@ -51,6 +51,15 @@ class AccountAggregateTest {
                 .expectNoEvents();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", "mad", "DIRHAM"})
+    void rejectsInvalidCurrency(String currency) {
+        fixture.givenNoPriorActivity()
+                .when(new AddAccountCommand(ID, new BigDecimal("1000"), currency))
+                .expectException(IllegalArgumentException.class)
+                .expectNoEvents();
+    }
+
     @Test
     void creditsActivatedAccount() {
         fixture.given(CREATED, ACTIVATED)

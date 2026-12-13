@@ -38,8 +38,8 @@ public class AccountAggregate {
     public AccountAggregate(AddAccountCommand command) {
         log.info("AddAccountCommand received for {}", command.getAccountId());
         requireValidAmount(command.getInitialBalance(), "Initial balance");
-        if (command.getCurrency() == null || command.getCurrency().isBlank()) {
-            throw new IllegalArgumentException("Currency is required");
+        if (command.getCurrency() == null || !command.getCurrency().matches("[A-Z]{3}")) {
+            throw new IllegalArgumentException("Currency must be a 3-letter code");
         }
         AggregateLifecycle.apply(new AccountCreatedEvent(
                 command.getAccountId(),
