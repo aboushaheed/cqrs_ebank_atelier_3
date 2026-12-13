@@ -46,6 +46,121 @@ services:
       - axonserver-events:/axonserver/events
       - axonserver-log:/axonserver/log
 
+  discovery-service:
+    build:
+      context: .
+      args:
+        SERVICE: discovery-service
+    container_name: discovery-service
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      EUREKA_INSTANCE_HOSTNAME: discovery-service
+    ports:
+      - "127.0.0.1:8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8761/actuator/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  config-service:
+    build:
+      context: .
+      args:
+        SERVICE: config-service
+    container_name: config-service
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      EUREKA_INSTANCE_HOSTNAME: config-service
+      EUREKA_URL: http://discovery-service:8761/eureka/
+    ports:
+      - "127.0.0.1:8888:8888"
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8888/actuator/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  ebank-command-service:
+    build:
+      context: .
+      args:
+        SERVICE: ebank-command-service
+    container_name: ebank-command-service
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      EUREKA_INSTANCE_HOSTNAME: ebank-command-service
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      CONFIG_URL: http://config-service:8888
+      AXON_SERVER: axonserver:8124
+    ports:
+      - "127.0.0.1:8077:8077"
+    depends_on:
+      config-service:
+        condition: service_healthy
+      axonserver:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8077/actuator/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  ebank-query-service:
+    build:
+      context: .
+      args:
+        SERVICE: ebank-query-service
+    container_name: ebank-query-service
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      EUREKA_INSTANCE_HOSTNAME: ebank-query-service
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      CONFIG_URL: http://config-service:8888
+      AXON_SERVER: axonserver:8124
+      DB_URL: jdbc:postgresql://postgres:5432/ebank
+    ports:
+      - "127.0.0.1:8078:8078"
+    depends_on:
+      config-service:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      axonserver:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8078/actuator/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  gateway-service:
+    build:
+      context: .
+      args:
+        SERVICE: gateway-service
+    container_name: gateway-service
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      EUREKA_INSTANCE_HOSTNAME: gateway-service
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      CONFIG_URL: http://config-service:8888
+    ports:
+      - "127.0.0.1:9999:9999"
+    depends_on:
+      ebank-command-service:
+        condition: service_healthy
+      ebank-query-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9999/actuator/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
 volumes:
   axonserver-data:
   axonserver-events:

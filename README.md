@@ -12,7 +12,15 @@
 ## Commandes pour lancer le projet
 
 ```bash
-docker compose up -d
+docker compose up -d --build
+```
+
+La gateway répond sur http://localhost:9999 environ 30 secondes après le démarrage.
+
+## Commandes pour lancer les services sans Docker
+
+```bash
+docker compose up -d postgres pgadmin axonserver
 ./mvnw clean install
 ```
 
