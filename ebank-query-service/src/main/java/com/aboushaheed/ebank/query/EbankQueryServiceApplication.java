@@ -1,12 +1,12 @@
-package com.aboushaheed.ebank;
+package com.aboushaheed.ebank.query;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class EbankApplication {
+public class EbankQueryServiceApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(EbankApplication.class, args);
+        SpringApplication.run(EbankQueryServiceApplication.class, args);
     }
 }

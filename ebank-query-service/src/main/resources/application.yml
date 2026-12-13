@@ -1,9 +1,9 @@
 server:
-  port: 8080
+  port: 8078
 
 spring:
   application:
-    name: es-cqrs-axon-ebank
+    name: ebank-query-service
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/ebank}
     username: ${DB_USER:admin}

@@ -1,0 +1,14 @@
+server:
+  port: 8077
+
+spring:
+  application:
+    name: ebank-command-service
+
+axon:
+  axonserver:
+    servers: ${AXON_SERVER:localhost:8124}
+  serializer:
+    events: jackson3
+    general: jackson3
+    messages: xstream
