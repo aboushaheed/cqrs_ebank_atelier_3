@@ -1,0 +1,46 @@
+package com.aboushaheed.ebank.query.controllers;
+
+import com.aboushaheed.ebank.query.dto.AccountDTO;
+import com.aboushaheed.ebank.query.dto.AccountStatementDTO;
+import com.aboushaheed.ebank.query.queries.GetAccountStatementQuery;
+import com.aboushaheed.ebank.query.queries.GetAllAccountsQuery;
+import lombok.RequiredArgsConstructor;
+import org.axonframework.messaging.responsetypes.ResponseTypes;
+import org.axonframework.queryhandling.QueryExecutionException;
+import org.axonframework.queryhandling.QueryGateway;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+
+@RestController
+@RequestMapping("/query/accounts")
+@RequiredArgsConstructor
+public class AccountQueryController {
+
+    private final QueryGateway queryGateway;
+
+    @GetMapping("/all")
+    public CompletableFuture<List<AccountDTO>> getAllAccounts() {
+        return queryGateway.query(new GetAllAccountsQuery(),
+                ResponseTypes.multipleInstancesOf(AccountDTO.class));
+    }
+
+    @GetMapping("/accountStatement/{accountId}")
+    public CompletableFuture<AccountStatementDTO> getAccountStatement(@PathVariable String accountId) {
+        return queryGateway.query(new GetAccountStatementQuery(accountId),
+                ResponseTypes.instanceOf(AccountStatementDTO.class));
+    }
+
+    @ExceptionHandler(QueryExecutionException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String handleFailedQuery(QueryExecutionException exception) {
+        return exception.getMessage();
+    }
+}
