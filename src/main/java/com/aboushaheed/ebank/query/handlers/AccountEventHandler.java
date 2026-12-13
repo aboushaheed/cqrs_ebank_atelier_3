@@ -9,12 +9,14 @@ import com.aboushaheed.ebank.commons.events.AccountStatusUpdatedEvent;
 import com.aboushaheed.ebank.query.entities.Account;
 import com.aboushaheed.ebank.query.entities.AccountOperation;
 import com.aboushaheed.ebank.query.entities.OperationType;
+import com.aboushaheed.ebank.query.queries.GetAccountStatementQuery;
 import com.aboushaheed.ebank.query.repositories.AccountOperationRepository;
 import com.aboushaheed.ebank.query.repositories.AccountRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.axonframework.eventhandling.EventHandler;
 import org.axonframework.eventhandling.EventMessage;
+import org.axonframework.queryhandling.QueryUpdateEmitter;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +30,7 @@ public class AccountEventHandler {
 
     private final AccountRepository accountRepository;
     private final AccountOperationRepository operationRepository;
+    private final QueryUpdateEmitter queryUpdateEmitter;
 
     @EventHandler
     public void on(AccountCreatedEvent event, EventMessage<AccountCreatedEvent> message) {
@@ -71,7 +74,7 @@ public class AccountEventHandler {
 
     private void recordOperation(Account account, OperationType type, BigDecimal amount,
                                  String currency, EventMessage<?> message) {
-        operationRepository.save(AccountOperation.builder()
+        AccountOperation operation = operationRepository.save(AccountOperation.builder()
                 .id(message.getIdentifier())
                 .operationDate(message.getTimestamp())
                 .type(type)
@@ -79,6 +82,9 @@ public class AccountEventHandler {
                 .currency(currency)
                 .account(account)
                 .build());
+        queryUpdateEmitter.emit(GetAccountStatementQuery.class,
+                query -> query.getAccountId().equals(account.getId()),
+                operation);
     }
 
     private void updateStatus(String accountId, AccountStatus status) {
