@@ -1,0 +1,16 @@
+spring:
+  cloud:
+    config:
+      enabled: false
+
+axon:
+  axonserver:
+    enabled: false
+  serializer:
+    events: jackson3
+    general: jackson3
+    messages: xstream
+
+eureka:
+  client:
+    enabled: false

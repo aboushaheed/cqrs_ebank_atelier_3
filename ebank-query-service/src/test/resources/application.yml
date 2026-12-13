@@ -1,4 +1,7 @@
 spring:
+  cloud:
+    config:
+      enabled: false
   datasource:
     url: jdbc:h2:mem:ebank
     username: sa
@@ -7,6 +10,10 @@ spring:
 axon:
   axonserver:
     enabled: false
+  serializer:
+    events: jackson3
+    general: jackson3
+    messages: xstream
 
 eureka:
   client:
