@@ -1,0 +1,17 @@
+server:
+  port: 9999
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: ebank-command-service
+              uri: lb://ebank-command-service
+              predicates:
+                - Path=/commands/**
+            - id: ebank-query-service
+              uri: lb://ebank-query-service
+              predicates:
+                - Path=/query/**
