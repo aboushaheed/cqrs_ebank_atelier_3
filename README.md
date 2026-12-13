@@ -44,25 +44,6 @@ Les données sont conservées. Pour les effacer aussi :
 docker compose down -v
 ```
 
-## Commandes pour lancer les services sans Docker
-
-Prérequis : Java 21. PostgreSQL, pgAdmin et Axon Server restent dans Docker.
-
-```bash
-docker compose up -d postgres pgadmin axonserver
-./mvnw clean install
-```
-
-Puis, dans cet ordre, chaque service dans son terminal :
-
-```bash
-./mvnw -pl discovery-service spring-boot:run
-./mvnw -pl config-service spring-boot:run
-./mvnw -pl ebank-command-service spring-boot:run
-./mvnw -pl ebank-query-service spring-boot:run
-./mvnw -pl gateway-service spring-boot:run
-```
-
 ## Commande pour lancer les tests
 
 ```bash
