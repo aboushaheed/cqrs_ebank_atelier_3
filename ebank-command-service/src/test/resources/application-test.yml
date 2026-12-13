@@ -1,3 +1,7 @@
 axon:
   axonserver:
     enabled: false
+
+eureka:
+  client:
+    enabled: false

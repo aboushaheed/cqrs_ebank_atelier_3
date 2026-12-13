@@ -16,6 +16,7 @@
     <description>Bank account microservices with Event Sourcing, CQRS and Axon</description>
 
     <modules>
+        <module>discovery-service</module>
         <module>ebank-commons-api</module>
         <module>ebank-command-service</module>
         <module>ebank-query-service</module>
@@ -23,12 +24,20 @@
 
     <properties>
         <java.version>21</java.version>
+        <spring-cloud.version>2025.1.5</spring-cloud.version>
         <axon.version>4.13.2</axon.version>
         <springdoc.version>3.2.1</springdoc.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>com.aboushaheed</groupId>
                 <artifactId>ebank-commons-api</artifactId>

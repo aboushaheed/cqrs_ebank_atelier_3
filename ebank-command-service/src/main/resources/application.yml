@@ -12,3 +12,11 @@ axon:
     events: jackson3
     general: jackson3
     messages: xstream
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    hostname: localhost
+    instance-id: ${spring.application.name}:${server.port}
